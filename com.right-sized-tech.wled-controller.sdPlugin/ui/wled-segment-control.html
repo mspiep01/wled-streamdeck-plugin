@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <title>WLED Segment Control Settings</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+    <style>
+        .control-item {
+            display: none !important;
+        }
+        
+        .control-item.visible {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- WLED Device URL Configuration -->
+    <sdpi-item label="WLED Device URL">
+        <sdpi-textfield 
+            setting="wledUrl" 
+            placeholder="http://192.168.1.100" 
+            required>
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Segment ID Selection -->
+    <sdpi-item label="Segment ID">
+        <sdpi-textfield 
+            setting="segmentId" 
+            placeholder="0" 
+            type="number">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Segment Name (Optional) -->
+    <sdpi-item label="Segment Name (Optional)">
+        <sdpi-textfield 
+            setting="segmentName" 
+            placeholder="Living Room Strip">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Control Mode -->
+    <sdpi-item label="Control Mode">
+        <sdpi-select setting="controlMode" default="toggle" id="controlModeSelect">
+            <option value="toggle">Toggle On/Off</option>
+            <option value="brightness">Brightness Control</option>
+            <option value="color">Color Control</option>
+            <option value="effect">Effect Control</option>
+        </sdpi-select>
+    </sdpi-item>
+
+    <!-- Color Picker (shown when control mode is 'color') -->
+    <sdpi-item label="Primary Color" id="colorItem" class="control-item">
+        <sdpi-color setting="primaryColor" default="#FF0000"></sdpi-color>
+    </sdpi-item>
+
+    <!-- Brightness Control (shown when control mode is 'brightness') -->
+    <sdpi-item label="Target Brightness" id="brightnessItem" class="control-item">
+        <sdpi-range 
+            setting="targetBrightness" 
+            min="0" 
+            max="255" 
+            step="1" 
+            default="128">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Effect Control (shown when control mode is 'effect') -->
+    <sdpi-item label="Effect ID" id="effectItem" class="control-item">
+        <sdpi-textfield 
+            setting="targetEffect" 
+            placeholder="0-118" 
+            default="0"
+            type="number">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Effect Speed (shown when control mode is 'effect') -->
+    <sdpi-item label="Effect Speed" id="effectSpeedItem" class="control-item">
+        <sdpi-range 
+            setting="effectSpeed" 
+            min="0" 
+            max="255" 
+            step="1" 
+            default="128">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Effect Intensity (shown when control mode is 'effect') -->
+    <sdpi-item label="Effect Intensity" id="effectIntensityItem" class="control-item">
+        <sdpi-range 
+            setting="effectIntensity" 
+            min="0" 
+            max="255" 
+            step="1" 
+            default="128">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Connection Timeout -->
+    <sdpi-item label="Connection Timeout">
+        <sdpi-range 
+            setting="timeout" 
+            min="1000" 
+            max="10000" 
+            step="500" 
+            default="5000" 
+            suffix="ms">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Test Connection -->
+    <sdpi-item label="Test Connection">
+        <button type="button" id="testConnection">Test Connection</button>
+        <div id="connectionStatus"></div>
+    </sdpi-item>
+
+    <!-- Help Section -->
+    <sdpi-item>
+        <details>
+            <summary>Setup Instructions</summary>
+            <div class="sdpi-item-value">
+                <p><strong>Finding your WLED segments:</strong></p>
+                <ol>
+                    <li>Open the WLED web interface</li>
+                    <li>Go to "Segments" tab</li>
+                    <li>Note the segment IDs (usually 0, 1, 2, etc.)</li>
+                    <li>Choose the segment you want to control</li>
+                </ol>
+                
+                <p><strong>Control Modes:</strong></p>
+                <ul>
+                    <li><strong>Toggle:</strong> Turn segment on/off</li>
+                    <li><strong>Brightness:</strong> Control segment brightness (0-255)</li>
+                    <li><strong>Color:</strong> Change segment primary color</li>
+                    <li><strong>Effect:</strong> Change segment effects and speed</li>
+                </ul>
+                
+                <p><strong>Note:</strong> Each segment can be controlled independently.</p>
+            </div>
+        </details>
+    </sdpi-item>
+
+    <script>
+        function updateControlModeDisplay(mode) {
+            // Get all control-specific items
+            const colorItem = document.getElementById('colorItem');
+            const brightnessItem = document.getElementById('brightnessItem');
+            const effectItem = document.getElementById('effectItem');
+            const effectSpeedItem = document.getElementById('effectSpeedItem');
+            const effectIntensityItem = document.getElementById('effectIntensityItem');
+            
+            // Hide all items by removing visible class
+            [colorItem, brightnessItem, effectItem, effectSpeedItem, effectIntensityItem].forEach((item) => {
+                if (item) {
+                    item.classList.remove('visible');
+                }
+            });
+            
+            // Show relevant items based on mode by adding visible class
+            if (mode === 'color' && colorItem) {
+                colorItem.classList.add('visible');
+            } else if (mode === 'brightness' && brightnessItem) {
+                brightnessItem.classList.add('visible');
+            } else if (mode === 'effect') {
+                if (effectItem) {
+                    effectItem.classList.add('visible');
+                }
+                if (effectSpeedItem) {
+                    effectSpeedItem.classList.add('visible');
+                }
+                if (effectIntensityItem) {
+                    effectIntensityItem.classList.add('visible');
+                }
+            }
+            // For 'toggle' mode, no extra controls are shown
+        }
+        
+        // Wait for DOM and sdpi-components to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-format URL when changed - following power toggle pattern
+            const urlField = document.querySelector('sdpi-textfield[setting="wledUrl"]');
+            if (urlField) {
+                urlField.addEventListener('change', function() {
+                    let url = this.value.trim();
+                    if (url && !url.match(/^https?:\/\//)) {
+                        url = 'http://' + url;
+                        this.value = url;
+                        // sdpi-components will automatically save this change
+                    }
+                });
+            }
+            
+            // Get control mode select and set up initial display
+            const controlModeSelect = document.querySelector('sdpi-select[setting="controlMode"]');
+            
+            // Function to update display based on current value
+            function updateFromSelect() {
+                if (controlModeSelect) {
+                    const mode = controlModeSelect.value || 'toggle';
+                    updateControlModeDisplay(mode);
+                }
+            }
+            
+            // Listen for control mode changes
+            if (controlModeSelect) {
+                controlModeSelect.addEventListener('change', updateFromSelect);
+                controlModeSelect.addEventListener('input', updateFromSelect);
+                
+                // Initial update after a short delay to let sdpi-components load
+                setTimeout(updateFromSelect, 100);
+                setTimeout(updateFromSelect, 500);
+            }
+            
+            // Test connection setup - following power toggle pattern
+            const testButton = document.getElementById('testConnection');
+            const statusDiv = document.getElementById('connectionStatus');
+            
+            if (testButton) {
+                testButton.addEventListener('click', async () => {
+                    const url = urlField?.value?.trim();
+                    if (!url) {
+                        if (statusDiv) {
+                            statusDiv.textContent = 'Please enter a WLED URL';
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                        return;
+                    }
+
+                    testButton.textContent = 'Testing...';
+                    if (statusDiv) {
+                        statusDiv.textContent = 'Connecting...';
+                        statusDiv.style.color = '#ffa500';
+                    }
+
+                    try {
+                        const normalizedUrl = url.startsWith('http') ? url : `http://${url}`;
+                        const response = await fetch(`${normalizedUrl}/json/state`, {
+                            method: 'GET',
+                            signal: AbortSignal.timeout(5000)
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (statusDiv) {
+                                statusDiv.textContent = `✓ Connected! Power: ${data.on ? 'ON' : 'OFF'}`;
+                                statusDiv.style.color = '#4ecdc4';
+                            }
+                        } else {
+                            if (statusDiv) {
+                                statusDiv.textContent = `✗ HTTP ${response.status}: ${response.statusText}`;
+                                statusDiv.style.color = '#ff6b6b';
+                            }
+                        }
+                    } catch (error) {
+                        if (statusDiv) {
+                            if (error.name === 'AbortError') {
+                                statusDiv.textContent = '✗ Connection timeout';
+                            } else {
+                                statusDiv.textContent = `✗ Connection failed: ${error.message}`;
+                            }
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                    } finally {
+                        testButton.textContent = 'Test Connection';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

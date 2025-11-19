@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <title>WLED Power Toggle Settings</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+</head>
+<body>
+    <!-- WLED Device URL Configuration -->
+    <sdpi-item label="WLED Device URL">
+        <sdpi-textfield 
+            setting="wledUrl" 
+            placeholder="http://192.168.1.100" 
+            required>
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Device Name (Optional) -->
+    <sdpi-item label="Device Name (Optional)">
+        <sdpi-textfield 
+            setting="deviceName" 
+            placeholder="Living Room LEDs">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Connection Timeout -->
+    <sdpi-item label="Connection Timeout">
+        <sdpi-range 
+            setting="timeout" 
+            min="1000" 
+            max="10000" 
+            step="500" 
+            default="5000" 
+            suffix="ms">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Test Connection -->
+    <sdpi-item label="Test Connection">
+        <button type="button" id="testConnection">Test Connection</button>
+        <div id="connectionStatus"></div>
+    </sdpi-item>
+
+    <!-- Help Section -->
+    <sdpi-item>
+        <details>
+            <summary>Setup Instructions</summary>
+            <div class="sdpi-item-value">
+                <p><strong>Finding your WLED device:</strong></p>
+                <ol>
+                    <li>Open the WLED web interface in your browser</li>
+                    <li>Note the IP address in the URL (e.g., 192.168.1.100)</li>
+                    <li>Enter the full URL including http:// prefix</li>
+                </ol>
+                
+                <p><strong>Examples:</strong></p>
+                <ul>
+                    <li>Local IP: http://192.168.1.100</li>
+                    <li>With port: http://192.168.1.100:80</li>
+                    <li>Hostname: http://wled-device.local</li>
+                </ul>
+                
+                <p><strong>Security note:</strong> Manual URL entry is required for security.</p>
+            </div>
+        </details>
+    </sdpi-item>
+
+    <script>
+        // Auto-format URL - sdpi-components will handle saving automatically
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlField = document.querySelector('sdpi-textfield[setting="wledUrl"]');
+            
+            if (urlField) {
+                urlField.addEventListener('change', function() {
+                    let url = this.value.trim();
+                    if (url && !url.match(/^https?:\/\//)) {
+                        url = 'http://' + url;
+                        this.value = url;
+                        // sdpi-components will automatically save this change
+                    }
+                });
+            }
+            
+            // Setup test connection button
+            const testButton = document.getElementById('testConnection');
+            const statusDiv = document.getElementById('connectionStatus');
+            
+            if (testButton) {
+                testButton.addEventListener('click', async () => {
+                    const url = urlField?.value?.trim();
+                    if (!url) {
+                        if (statusDiv) {
+                            statusDiv.textContent = 'Please enter a WLED URL';
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                        return;
+                    }
+
+                    testButton.textContent = 'Testing...';
+                    if (statusDiv) {
+                        statusDiv.textContent = 'Connecting...';
+                        statusDiv.style.color = '#ffa500';
+                    }
+
+                    try {
+                        const normalizedUrl = url.startsWith('http') ? url : `http://${url}`;
+                        const response = await fetch(`${normalizedUrl}/json/state`, {
+                            method: 'GET',
+                            signal: AbortSignal.timeout(5000)
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (statusDiv) {
+                                statusDiv.textContent = `✓ Connected! Power: ${data.on ? 'ON' : 'OFF'}`;
+                                statusDiv.style.color = '#4ecdc4';
+                            }
+                        } else {
+                            if (statusDiv) {
+                                statusDiv.textContent = `✗ HTTP ${response.status}: ${response.statusText}`;
+                                statusDiv.style.color = '#ff6b6b';
+                            }
+                        }
+                    } catch (error) {
+                        if (statusDiv) {
+                            if (error.name === 'AbortError') {
+                                statusDiv.textContent = '✗ Connection timeout';
+                            } else {
+                                statusDiv.textContent = `✗ Connection failed: ${error.message}`;
+                            }
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                    } finally {
+                        testButton.textContent = 'Test Connection';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
