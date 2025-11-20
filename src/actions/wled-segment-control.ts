@@ -1,4 +1,4 @@
-import { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
+import { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent, DidReceiveSettingsEvent } from "@elgato/streamdeck";
 import streamDeck from "@elgato/streamdeck";
 import { WledClient } from "../wled/client.js";
 import { WledSegmentSettings } from "../wled/segment-types.js";
@@ -54,6 +54,31 @@ export class WledSegmentControl extends SingletonAction<WledSegmentSettings> {
 			this.startPolling(ev.action, defaultSettings, context);
 		} else {
 			streamDeck.logger.info(`WLED Segment Control: No URL configured, skipping polling`);
+		}
+	}
+
+	/**
+	 * Handle settings changes from property inspector
+	 */
+	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<WledSegmentSettings>): Promise<void> {
+		const { settings } = ev.payload;
+		const context = ev.action.id;
+		streamDeck.logger.info(`WLED Segment Control: Settings received for context ${context}, controlMode: ${settings.controlMode}`);
+
+		// Parse segmentId from string if needed (UI sends as string)
+		const segmentId = typeof settings.segmentId === 'string' ? parseInt(settings.segmentId) : settings.segmentId;
+		if (segmentId !== undefined && !isNaN(segmentId) && segmentId >= 0) {
+			settings.segmentId = segmentId;
+		}
+
+		// Update button state based on new settings
+		await this.updateButtonState(ev.action, settings, context);
+
+		// Restart polling with new settings if URL is configured
+		if (settings.wledUrl) {
+			this.startPolling(ev.action, settings, context);
+		} else {
+			this.stopPolling(context);
 		}
 	}
 
@@ -287,19 +312,10 @@ export class WledSegmentControl extends SingletonAction<WledSegmentSettings> {
 			return;
 		}
 
-		streamDeck.logger.debug(`WLED Segment State: ${settings.segmentId} - On: ${segment.on}, Brightness: ${segment.bri}`);
+		streamDeck.logger.debug(`WLED Segment State: ${settings.segmentId} - On: ${segment.on}, Brightness: ${segment.bri}, Mode: ${settings.controlMode}`);
 
-		// Determine state based on segment properties
-		if (!segment.on) {
-			await action.setState(this.STATES.OFF);
-			await action.setTitle(`Seg ${settings.segmentId}\nOFF`);
-		} else if (segment.bri < 64) { // Low brightness threshold
-			await action.setState(this.STATES.DIM);
-			await action.setTitle(`Seg ${settings.segmentId}\nDIM (${segment.bri})`);
-		} else {
-			await action.setState(this.STATES.ON);
-			await action.setTitle(`Seg ${settings.segmentId}\nON (${segment.bri})`);
-		}
+		// Update button state based on control mode
+		await this.updateButtonStateFromControlMode(action, segment, settings);
 	}
 
 	/**
@@ -379,45 +395,61 @@ export class WledSegmentControl extends SingletonAction<WledSegmentSettings> {
 	/**
 	 * Update button state based on control mode
 	 */
-	private async updateButtonStateFromControlMode(action: any, segment: any, settings: WledSegmentSettings): Promise<void> {
-		switch (settings.controlMode) {
+	private async updateButtonStateFromControlMode(action: any, segment: WledSegment, settings: WledSegmentSettings): Promise<void> {
+		const segmentId = settings.segmentId ?? 0;
+		const controlMode = settings.controlMode || 'toggle';
+
+		streamDeck.logger.debug(`WLED Segment Control: updateButtonStateFromControlMode - controlMode: "${controlMode}", segmentId: ${segmentId}, segment.on: ${segment.on}, segment.bri: ${segment.bri}, segment.fx: ${segment.fx}`);
+
+		switch (controlMode) {
 			case 'toggle':
 			default:
-				// Toggle mode shows on/off state
-				await action.setState(segment.on ? this.STATES.ON : this.STATES.OFF);
-				await action.setTitle(segment.on ? "ON" : "OFF");
+				// Toggle mode shows on/off state with segment ID
+				if (!segment.on) {
+					await action.setState(this.STATES.OFF);
+					await action.setTitle(`Seg ${segmentId}\nOFF`);
+				} else if (segment.bri < 64) { // Low brightness threshold
+					await action.setState(this.STATES.DIM);
+					await action.setTitle(`Seg ${segmentId}\nDIM`);
+				} else {
+					await action.setState(this.STATES.ON);
+					await action.setTitle(`Seg ${segmentId}\nON`);
+				}
 				break;
 			
 			case 'brightness':
 				// Brightness mode shows brightness value
-				if (segment.on) {
-					await action.setState(segment.bri > 128 ? this.STATES.ON : this.STATES.OFF);
-					await action.setTitle(`${segment.bri}`);
-				} else {
+				if (!segment.on) {
 					await action.setState(this.STATES.OFF);
-					await action.setTitle("OFF");
+					await action.setTitle(`Seg ${segmentId}\nOFF`);
+				} else if (segment.bri < 64) {
+					await action.setState(this.STATES.DIM);
+					await action.setTitle(`Seg ${segmentId}\n${segment.bri}`);
+				} else {
+					await action.setState(this.STATES.ON);
+					await action.setTitle(`Seg ${segmentId}\n${segment.bri}`);
 				}
 				break;
 			
 			case 'color':
 				// Color mode shows color state
-				if (segment.on) {
-					await action.setState(this.STATES.ON);
-					await action.setTitle("COLOR");
-				} else {
+				if (!segment.on) {
 					await action.setState(this.STATES.OFF);
-					await action.setTitle("OFF");
+					await action.setTitle(`Seg ${segmentId}\nOFF`);
+				} else {
+					await action.setState(this.STATES.ON);
+					await action.setTitle(`Seg ${segmentId}\nCOLOR`);
 				}
 				break;
 			
 			case 'effect':
 				// Effect mode shows effect info
-				if (segment.on) {
-					await action.setState(this.STATES.ON);
-					await action.setTitle(`FX ${segment.fx || 0}`);
-				} else {
+				if (!segment.on) {
 					await action.setState(this.STATES.OFF);
-					await action.setTitle("OFF");
+					await action.setTitle(`Seg ${segmentId}\nOFF`);
+				} else {
+					await action.setState(this.STATES.ON);
+					await action.setTitle(`Seg ${segmentId}\nFX ${segment.fx ?? 0}`);
 				}
 				break;
 		}

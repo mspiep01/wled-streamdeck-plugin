@@ -70,6 +70,47 @@
 					"TitleAlignment": "middle"
 				}
 			]
+		},
+		{
+			"Name": "WLED Preset",
+			"UUID": "com.right-sized-tech.wled-controller.preset-control",
+			"Icon": "imgs/actions/wled-preset/icon",
+			"Tooltip": "Activate WLED presets with visual feedback",
+			"PropertyInspectorPath": "ui/wled-preset-control.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/wled-preset/inactive",
+					"TitleAlignment": "middle"
+				},
+				{
+					"Image": "imgs/actions/wled-preset/active",
+					"TitleAlignment": "middle"
+				},
+				{
+					"Image": "imgs/actions/wled-preset/error",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "WLED Brightness Dial",
+			"UUID": "com.right-sized-tech.wled-controller.brightness-dial",
+			"Icon": "imgs/actions/wled-brightness-dial/icon",
+			"Tooltip": "Control WLED brightness with dial rotation and power with dial press",
+			"PropertyInspectorPath": "ui/wled-brightness-dial.html",
+			"Controllers": [
+				"Keypad",
+				"Encoder"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/wled-brightness-dial/icon",
+					"TitleAlignment": "middle"
+				}
+			]
 		}
 	],
 	"Category": "wled-controller",

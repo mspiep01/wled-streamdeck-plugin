@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <title>WLED Brightness Dial Settings</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+</head>
+<body>
+    <!-- WLED Device URL Configuration -->
+    <sdpi-item label="WLED Device URL">
+        <sdpi-textfield 
+            setting="wledUrl" 
+            placeholder="http://192.168.1.100" 
+            required>
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Device Name (Optional) -->
+    <sdpi-item label="Device Name (Optional)">
+        <sdpi-textfield 
+            setting="deviceName" 
+            placeholder="Living Room LEDs">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Brightness Step Configuration -->
+    <sdpi-item label="Brightness Step Size">
+        <sdpi-range 
+            setting="brightnessStep" 
+            min="1" 
+            max="50" 
+            step="1" 
+            default="10"
+            suffix="%">
+        </sdpi-range>
+        <div class="sdpi-item-help">Percentage of brightness to adjust per dial tick (1-50%)</div>
+    </sdpi-item>
+
+    <!-- Connection Timeout -->
+    <sdpi-item label="Connection Timeout">
+        <sdpi-range 
+            setting="timeout" 
+            min="1000" 
+            max="10000" 
+            step="500" 
+            default="5000" 
+            suffix="ms">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Help Section -->
+    <sdpi-item>
+        <details>
+            <summary>Setup Instructions</summary>
+            <div class="sdpi-item-value">
+                <p><strong>How to use:</strong></p>
+                <ul>
+                    <li><strong>Rotate dial:</strong> Adjust overall WLED brightness</li>
+                    <li><strong>Press dial:</strong> Toggle WLED power on/off</li>
+                    <li>The dial shows current brightness percentage and power state</li>
+                </ul>
+                
+                <p><strong>Brightness Control:</strong></p>
+                <ul>
+                    <li>Rotating clockwise increases brightness</li>
+                    <li>Rotating counter-clockwise decreases brightness</li>
+                    <li>Brightness ranges from 0% to 100% (0-255 internally)</li>
+                    <li>Step size controls how much each dial tick changes brightness</li>
+                </ul>
+                
+                <p><strong>Power Control:</strong></p>
+                <ul>
+                    <li>Press the dial to toggle power on/off</li>
+                    <li>When off, the dial shows "OFF" and brightness indicator is disabled</li>
+                    <li>When on, the dial shows current brightness percentage</li>
+                </ul>
+                
+                <p><strong>About WLED Control:</strong></p>
+                <ul>
+                    <li>Controls the main brightness setting that affects all segments</li>
+                    <li>Changes apply to the entire WLED device, not individual segments</li>
+                    <li>Brightness and power state are synchronized across all controls</li>
+                </ul>
+                
+                <p><strong>Troubleshooting:</strong></p>
+                <ul>
+                    <li>Make sure your WLED device is accessible on the network</li>
+                    <li>Check that the IP address is correct and reachable</li>
+                    <li>The device must have the JSON API enabled (default)</li>
+                    <li>If dial seems unresponsive, check the connection timeout setting</li>
+                </ul>
+            </div>
+        </details>
+    </sdpi-item>
+
+    <script>
+        // No additional JavaScript needed - sdpi-components handles all form interactions
+    </script>
+</body>
+</html>

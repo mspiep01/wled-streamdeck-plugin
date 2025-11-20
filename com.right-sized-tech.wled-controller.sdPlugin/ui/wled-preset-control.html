@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <title>WLED Preset Control Settings</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+</head>
+<body>
+    <!-- WLED Device URL Configuration -->
+    <sdpi-item label="WLED Device URL">
+        <sdpi-textfield 
+            setting="wledUrl" 
+            placeholder="http://192.168.1.100" 
+            required>
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Device Name (Optional) -->
+    <sdpi-item label="Device Name (Optional)">
+        <sdpi-textfield 
+            setting="deviceName" 
+            placeholder="Living Room LEDs">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Preset ID Configuration -->
+    <sdpi-item label="Preset ID">
+        <sdpi-textfield 
+            setting="presetId" 
+            placeholder="1" 
+            type="number"
+            min="1"
+            max="250"
+            default="1">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Preset Name (Optional) -->
+    <sdpi-item label="Preset Name (Optional)">
+        <sdpi-textfield 
+            setting="presetName" 
+            placeholder="Sunset Colors">
+        </sdpi-textfield>
+    </sdpi-item>
+
+    <!-- Connection Timeout -->
+    <sdpi-item label="Connection Timeout">
+        <sdpi-range 
+            setting="timeout" 
+            min="1000" 
+            max="10000" 
+            step="500" 
+            default="5000" 
+            suffix="ms">
+        </sdpi-range>
+    </sdpi-item>
+
+    <!-- Test Connection -->
+    <sdpi-item label="Test Connection">
+        <button type="button" id="testConnection">Test Connection</button>
+        <div id="connectionStatus"></div>
+    </sdpi-item>
+
+    <!-- Help Section -->
+    <sdpi-item>
+        <details>
+            <summary>Setup Instructions</summary>
+            <div class="sdpi-item-value">
+                <p><strong>How to use:</strong></p>
+                <ul>
+                    <li>Enter your WLED device IP address or hostname</li>
+                    <li>Select a preset ID (1-250) that exists in your WLED device</li>
+                    <li>Optionally provide a custom name for the button display</li>
+                    <li>Press the button to activate the selected preset</li>
+                </ul>
+                
+                <p><strong>About Presets:</strong></p>
+                <ul>
+                    <li>Presets store complete lighting configurations including colors, effects, and brightness</li>
+                    <li>You must create presets in the WLED web interface first</li>
+                    <li>The button will show "Active" when the preset is currently applied</li>
+                    <li>Preset numbers match those shown in the WLED interface</li>
+                </ul>
+                
+                <p><strong>Troubleshooting:</strong></p>
+                <ul>
+                    <li>Make sure your WLED device is accessible on the network</li>
+                    <li>Verify the preset exists in your WLED configuration</li>
+                    <li>Check that the IP address is correct and reachable</li>
+                    <li>The device must have the JSON API enabled (default)</li>
+                </ul>
+            </div>
+        </details>
+    </sdpi-item>
+
+    <script>
+        window.addEventListener('load', () => {
+            const testButton = document.getElementById('testConnection');
+            
+            if (testButton) {
+                testButton.addEventListener('click', async () => {
+                    const statusDiv = document.getElementById('connectionStatus');
+                    const urlField = document.querySelector('sdpi-textfield[setting="wledUrl"]');
+                    const presetField = document.querySelector('sdpi-textfield[setting="presetId"]');
+                    
+                    const url = urlField?.value?.trim();
+                    const presetId = parseInt(presetField?.value) || 1;
+                    
+                    if (!url) {
+                        if (statusDiv) {
+                            statusDiv.textContent = 'Please enter a WLED URL';
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                        return;
+                    }
+
+                    testButton.textContent = 'Testing...';
+                    if (statusDiv) {
+                        statusDiv.textContent = 'Connecting...';
+                        statusDiv.style.color = '#ffa500';
+                    }
+
+                    try {
+                        const normalizedUrl = url.startsWith('http') ? url : `http://${url}`;
+                        const response = await fetch(`${normalizedUrl}/json/state`, {
+                            method: 'GET',
+                            signal: AbortSignal.timeout(5000)
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (statusDiv) {
+                                const currentPreset = data.ps || -1;
+                                const powerStatus = data.on ? 'ON' : 'OFF';
+                                statusDiv.textContent = `✓ Connected! Power: ${powerStatus}, Current Preset: ${currentPreset === -1 ? 'None' : currentPreset}`;
+                                statusDiv.style.color = '#4ecdc4';
+                            }
+                        } else {
+                            if (statusDiv) {
+                                statusDiv.textContent = `✗ HTTP ${response.status}: ${response.statusText}`;
+                                statusDiv.style.color = '#ff6b6b';
+                            }
+                        }
+                    } catch (error) {
+                        if (statusDiv) {
+                            if (error.name === 'AbortError') {
+                                statusDiv.textContent = '✗ Connection timeout';
+                            } else {
+                                statusDiv.textContent = `✗ Connection failed: ${error.message}`;
+                            }
+                            statusDiv.style.color = '#ff6b6b';
+                        }
+                    } finally {
+                        testButton.textContent = 'Test Connection';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -191,6 +191,46 @@ export interface WledSegmentSettings {
 }
 
 /**
+ * Settings for WLED preset control action
+ */
+export interface WledPresetSettings {
+	/** WLED device URL (e.g., "http://192.168.1.100") */
+	wledUrl?: string;
+	/** Request timeout in milliseconds */
+	timeout?: number;
+	/** Preset ID to activate (1-based, as shown in WLED UI) */
+	presetId?: number;
+	/** Last known preset state for offline display */
+	lastKnownPreset?: number;
+	/** Device name for display purposes */
+	deviceName?: string;
+	/** Preset name for display purposes */
+	presetName?: string;
+	/** Index signature for StreamDeck JsonObject compatibility */
+	[key: string]: any;
+}
+
+/**
+ * Settings for WLED brightness dial action
+ */
+export interface WledBrightnessDialSettings {
+	/** WLED device URL (e.g., "http://192.168.1.100") */
+	wledUrl?: string;
+	/** Request timeout in milliseconds */
+	timeout?: number;
+	/** Brightness adjustment step size (1-50) */
+	brightnessStep?: number;
+	/** Last known power state for offline display */
+	lastKnownState?: boolean;
+	/** Last known brightness for display */
+	lastKnownBrightness?: number;
+	/** Device name for display purposes */
+	deviceName?: string;
+	/** Index signature for StreamDeck JsonObject compatibility */
+	[key: string]: any;
+}
+
+/**
  * WLED API error types
  */
 export enum WledErrorType {

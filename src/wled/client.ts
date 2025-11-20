@@ -5,10 +5,17 @@ import { WledSegmentUpdate, WledSegmentStateUpdate } from './segment-types.js';
 /**
  * WLED JSON API Client
  * Handles communication with WLED devices via HTTP JSON API
+ * Includes rate limiting and caching to prevent ESP32 crashes
  */
 export class WledClient {
 	private readonly baseUrl: string;
 	private readonly timeout: number;
+	private lastRequest: number = 0;
+	private readonly MIN_REQUEST_INTERVAL = 250; // Minimum 250ms between requests
+	private cachedState: WledState | null = null;
+	private cacheTimestamp: number = 0;
+	private readonly CACHE_DURATION = 2000; // Cache for 2 seconds
+	private pendingRequests = new Map<string, Promise<any>>();
 
 	constructor(baseUrl: string, timeout: number = 5000) {
 		this.baseUrl = this.normalizeUrl(baseUrl);
@@ -42,9 +49,44 @@ export class WledClient {
 	}
 
 	/**
-	 * Make HTTP request to WLED device with timeout and error handling
+	 * Make HTTP request to WLED device with timeout, rate limiting, and error handling
 	 */
 	private async makeRequest(endpoint: string, method: 'GET' | 'POST' = 'GET', body?: any): Promise<any> {
+		// Create unique key for request deduplication
+		const requestKey = `${method}-${endpoint}-${body ? JSON.stringify(body) : ''}`;
+		
+		// Check if identical request is already in progress
+		if (this.pendingRequests.has(requestKey)) {
+			streamDeck.logger.debug(`WLED Request: Deduplicating ${method} ${endpoint}`);
+			return await this.pendingRequests.get(requestKey)!;
+		}
+
+		// Rate limiting: ensure minimum time between requests
+		const now = Date.now();
+		const timeSinceLastRequest = now - this.lastRequest;
+		if (timeSinceLastRequest < this.MIN_REQUEST_INTERVAL) {
+			const delay = this.MIN_REQUEST_INTERVAL - timeSinceLastRequest;
+			streamDeck.logger.debug(`WLED Rate Limit: Delaying request by ${delay}ms`);
+			await new Promise(resolve => setTimeout(resolve, delay));
+		}
+
+		this.lastRequest = Date.now();
+
+		const requestPromise = this.executeRequest(endpoint, method, body);
+		this.pendingRequests.set(requestKey, requestPromise);
+
+		try {
+			const result = await requestPromise;
+			return result;
+		} finally {
+			this.pendingRequests.delete(requestKey);
+		}
+	}
+
+	/**
+	 * Execute the actual HTTP request
+	 */
+	private async executeRequest(endpoint: string, method: 'GET' | 'POST' = 'GET', body?: any): Promise<any> {
 		const controller = new AbortController();
 		const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
@@ -105,9 +147,15 @@ export class WledClient {
 	}
 
 	/**
-	 * Get current WLED device state
+	 * Get current WLED device state with caching
 	 */
-	async getState(): Promise<WledState> {
+	async getState(forceRefresh: boolean = false): Promise<WledState> {
+		// Return cached state if available and fresh
+		if (!forceRefresh && this.cachedState && (Date.now() - this.cacheTimestamp) < this.CACHE_DURATION) {
+			streamDeck.logger.debug('WLED State: Using cached state');
+			return this.cachedState;
+		}
+
 		try {
 			const response = await this.makeRequest('/json/state');
 			
@@ -115,7 +163,12 @@ export class WledClient {
 				throw new WledError(WledErrorType.PARSE_ERROR, 'Invalid state response format');
 			}
 
-			return response as WledState;
+			// Update cache
+			this.cachedState = response as WledState;
+			this.cacheTimestamp = Date.now();
+			streamDeck.logger.debug(`WLED State: Cached new state (power: ${this.cachedState.on}, brightness: ${this.cachedState.bri})`);
+
+			return this.cachedState;
 		} catch (error) {
 			if (error instanceof WledError) {
 				throw error;
@@ -126,21 +179,26 @@ export class WledClient {
 	}
 
 	/**
-	 * Update WLED device state
+	 * Update WLED device state with optimized caching
 	 */
 	async setState(update: WledStateUpdate): Promise<WledState> {
 		try {
+			// Invalidate cache since we're changing state
+			this.invalidateCache();
+
 			const response = await this.makeRequest('/json/state', 'POST', update);
 			
 			// WLED often returns {"success": true} for POST requests instead of full state
 			if (response && response.success === true) {
 				streamDeck.logger.debug('WLED setState: Success response received, fetching current state');
 				// Make a separate GET request to get the current state
-				return await this.getState();
+				return await this.getState(true); // Force refresh to get updated state
 			}
 			
-			// If we got a full state response, validate and return it
+			// If we got a full state response, validate, cache, and return it
 			if (response && typeof response.on === 'boolean') {
+				this.cachedState = response as WledState;
+				this.cacheTimestamp = Date.now();
 				return response as WledState;
 			}
 
@@ -152,6 +210,15 @@ export class WledClient {
 			const message = error instanceof Error ? error.message : 'Unknown error';
 			throw new WledError(WledErrorType.PARSE_ERROR, `Failed to update state: ${message}`);
 		}
+	}
+
+	/**
+	 * Invalidate cached state
+	 */
+	private invalidateCache(): void {
+		this.cachedState = null;
+		this.cacheTimestamp = 0;
+		streamDeck.logger.debug('WLED Cache: Invalidated');
 	}
 
 	/**
@@ -292,6 +359,16 @@ export class WledClient {
 		if (speed !== undefined) update.sx = speed;
 		if (intensity !== undefined) update.ix = intensity;
 		return await this.setSegmentState(update);
+	}
+
+	/**
+	 * Set WLED preset
+	 */
+	async setPreset(presetId: number): Promise<WledState> {
+		if (presetId < 1 || presetId > 250) {
+			throw new WledError(WledErrorType.PARSE_ERROR, 'Preset ID must be between 1 and 250');
+		}
+		return await this.setState({ ps: presetId });
 	}
 
 	/**

@@ -111,12 +111,6 @@
         </sdpi-range>
     </sdpi-item>
 
-    <!-- Test Connection -->
-    <sdpi-item label="Test Connection">
-        <button type="button" id="testConnection">Test Connection</button>
-        <div id="connectionStatus"></div>
-    </sdpi-item>
-
     <!-- Help Section -->
     <sdpi-item>
         <details>
@@ -212,61 +206,6 @@
                 // Initial update after a short delay to let sdpi-components load
                 setTimeout(updateFromSelect, 100);
                 setTimeout(updateFromSelect, 500);
-            }
-            
-            // Test connection setup - following power toggle pattern
-            const testButton = document.getElementById('testConnection');
-            const statusDiv = document.getElementById('connectionStatus');
-            
-            if (testButton) {
-                testButton.addEventListener('click', async () => {
-                    const url = urlField?.value?.trim();
-                    if (!url) {
-                        if (statusDiv) {
-                            statusDiv.textContent = 'Please enter a WLED URL';
-                            statusDiv.style.color = '#ff6b6b';
-                        }
-                        return;
-                    }
-
-                    testButton.textContent = 'Testing...';
-                    if (statusDiv) {
-                        statusDiv.textContent = 'Connecting...';
-                        statusDiv.style.color = '#ffa500';
-                    }
-
-                    try {
-                        const normalizedUrl = url.startsWith('http') ? url : `http://${url}`;
-                        const response = await fetch(`${normalizedUrl}/json/state`, {
-                            method: 'GET',
-                            signal: AbortSignal.timeout(5000)
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            if (statusDiv) {
-                                statusDiv.textContent = `✓ Connected! Power: ${data.on ? 'ON' : 'OFF'}`;
-                                statusDiv.style.color = '#4ecdc4';
-                            }
-                        } else {
-                            if (statusDiv) {
-                                statusDiv.textContent = `✗ HTTP ${response.status}: ${response.statusText}`;
-                                statusDiv.style.color = '#ff6b6b';
-                            }
-                        }
-                    } catch (error) {
-                        if (statusDiv) {
-                            if (error.name === 'AbortError') {
-                                statusDiv.textContent = '✗ Connection timeout';
-                            } else {
-                                statusDiv.textContent = `✗ Connection failed: ${error.message}`;
-                            }
-                            statusDiv.style.color = '#ff6b6b';
-                        }
-                    } finally {
-                        testButton.textContent = 'Test Connection';
-                    }
-                });
             }
         });
     </script>
