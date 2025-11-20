@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head lang="en">
-    <title>Load Preset Settings</title>
+    <title>Preset Control Settings</title>
     <meta charset="utf-8" />
-    <script src="sdpi-components.js"></script>
+    <script src="https://sdpi-components.dev/releases/v3/sdpi-components.js"></script>
 </head>
 <body>
     <!-- Device Configuration -->
@@ -23,8 +23,18 @@
         </sdpi-textfield>
     </sdpi-item>
 
-    <!-- Preset ID Configuration -->
-    <sdpi-item label="Preset ID">
+    <!-- Preset Selection -->
+    <sdpi-item label="Preset">
+        <sdpi-select 
+            setting="presetId" 
+            datasource="getPresets"
+            loading="Loading presets..."
+            placeholder="Select a preset">
+        </sdpi-select>
+    </sdpi-item>
+
+    <!-- Manual Preset ID (fallback) -->
+    <sdpi-item label="Manual Preset ID (1-250)">
         <sdpi-textfield 
             setting="presetId" 
             placeholder="1" 

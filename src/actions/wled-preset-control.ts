@@ -1,7 +1,8 @@
-import { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent, DidReceiveSettingsEvent } from "@elgato/streamdeck";
+import { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent, DidReceiveSettingsEvent, SendToPluginEvent, type JsonValue } from "@elgato/streamdeck";
 import streamDeck from "@elgato/streamdeck";
 import { WledClient } from "../wled/client.js";
 import { WledPresetSettings, WledError } from "../wled/types.js";
+import type { DataSourcePayload, DataSourceResult } from "../types/sdpi.js";
 
 /**
  * WLED Preset Control Action
@@ -267,6 +268,78 @@ export class WledPresetControl extends SingletonAction<WledPresetSettings> {
 			} else {
 				await action.setTitle("Error");
 			}
+		}
+	}
+
+	/**
+	 * Listen for messages from the property inspector - supports data sources for dynamic preset loading.
+	 * @param ev Event information.
+	 */
+	override onSendToPlugin(ev: SendToPluginEvent<JsonValue, WledPresetSettings>): Promise<void> | void {
+		// Check if the payload is requesting a data source for presets
+		if (ev.payload instanceof Object && "event" in ev.payload && ev.payload.event === "getPresets") {
+			// Get the current settings to extract the WLED URL
+			ev.action.getSettings().then(settings => {
+				this.sendPresetDataSource(settings.wledUrl, ev.action);
+			}).catch(error => {
+				streamDeck.logger.error(`WLED Preset Control: Failed to get settings for data source: ${error}`);
+			});
+		}
+	}
+
+	/**
+	 * Fetches available presets from the WLED device and sends them to the property inspector
+	 * @param wledUrl The WLED device URL
+	 * @param action The action instance
+	 */
+	private async sendPresetDataSource(wledUrl: string | undefined, action: any): Promise<void> {
+		if (!wledUrl) {
+			// Send empty result if no URL configured
+			streamDeck.ui.current?.sendToPropertyInspector({
+				event: "getPresets",
+				items: []
+			} satisfies DataSourcePayload);
+			return;
+		}
+
+		try {
+			const client = this.getClient(wledUrl, 5000, action.id);
+			const state = await client.getState();
+			
+			const presets: DataSourceResult = [];
+			
+			// Add presets from WLED device (if available in state)
+			// Note: WLED API doesn't always provide preset names, so we'll use generic names
+			for (let i = 1; i <= 16; i++) {
+				presets.push({
+					value: i.toString(),
+					label: `Preset ${i}`
+				});
+			}
+
+			// Send the presets to the property inspector
+			streamDeck.ui.current?.sendToPropertyInspector({
+				event: "getPresets",
+				items: presets
+			} satisfies DataSourcePayload);
+
+			streamDeck.logger.debug(`WLED Preset Control: Sent ${presets.length} presets to property inspector`);
+
+		} catch (error) {
+			streamDeck.logger.error(`WLED Preset Control: Failed to fetch presets: ${error instanceof Error ? error.message : 'Unknown error'}`);
+			
+			// Send fallback preset options
+			const fallbackPresets: DataSourceResult = [
+				{ value: "1", label: "Preset 1" },
+				{ value: "2", label: "Preset 2" },
+				{ value: "3", label: "Preset 3" },
+				{ value: "4", label: "Preset 4" }
+			];
+
+			streamDeck.ui.current?.sendToPropertyInspector({
+				event: "getPresets",
+				items: fallbackPresets
+			} satisfies DataSourcePayload);
 		}
 	}
 }

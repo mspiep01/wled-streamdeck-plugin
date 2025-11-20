@@ -1,18 +1,25 @@
 {
+    "name": "wled-controller",
+    "version": "0.1.0",
+    "description": "Stream Deck plugin for controlling WLED devices",
+    "author": "Right Sized Tech",
+    "license": "MIT",
     "scripts": {
         "build": "rollup -c",
-        "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.right-sized-tech.wled-controller\""
+        "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.right-sized-tech.wled-controller\"",
+        "clean": "rm -rf com.right-sized-tech.wled-controller.sdPlugin/bin/",
+        "prepublish": "npm run clean && npm run build"
     },
     "type": "module",
     "devDependencies": {
         "@elgato/cli": "^1.5.1",
-        "@rollup/plugin-commonjs": "^28.0.0",
-        "@rollup/plugin-node-resolve": "^15.2.2",
+        "@rollup/plugin-commonjs": "^29.0.0",
+        "@rollup/plugin-node-resolve": "^16.0.3",
         "@rollup/plugin-terser": "^0.4.4",
         "@rollup/plugin-typescript": "^12.1.0",
         "@tsconfig/node20": "^20.1.2",
-        "@types/node": "~20.15.0",
-        "rollup": "^4.0.2",
+        "@types/node": "~24.10.1",
+        "rollup": "^4.53.3",
         "tslib": "^2.6.2",
         "typescript": "^5.2.2"
     },

@@ -5,7 +5,7 @@ import { WledSegmentControl } from "./actions/wled-segment-control";
 import { WledPresetControl } from "./actions/wled-preset-control";
 import { WledBrightnessDial } from "./actions/wled-brightness-dial";
 
-// We can enable "trace" logging so that all messages between the Stream Deck, and the plugin are recorded. When storing sensitive information
+// Enable trace logging for development - shows all messages between Stream Deck and plugin
 streamDeck.logger.setLevel(LogLevel.TRACE);
 
 // Register the WLED power toggle action.
