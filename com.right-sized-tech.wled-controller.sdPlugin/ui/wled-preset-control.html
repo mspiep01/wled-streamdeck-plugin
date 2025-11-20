@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head lang="en">
-    <title>WLED Preset Control Settings</title>
+    <title>Load Preset Settings</title>
     <meta charset="utf-8" />
     <script src="sdpi-components.js"></script>
 </head>
 <body>
-    <!-- WLED Device URL Configuration -->
-    <sdpi-item label="WLED Device URL">
+    <!-- Device Configuration -->
+    <sdpi-item label="Device URL">
         <sdpi-textfield 
             setting="wledUrl" 
             placeholder="http://192.168.1.100" 
@@ -55,21 +55,15 @@
         </sdpi-range>
     </sdpi-item>
 
-    <!-- Test Connection -->
-    <sdpi-item label="Test Connection">
-        <button type="button" id="testConnection">Test Connection</button>
-        <div id="connectionStatus"></div>
-    </sdpi-item>
-
     <!-- Help Section -->
     <sdpi-item>
         <details>
-            <summary>Setup Instructions</summary>
+            <summary>Setup Help</summary>
             <div class="sdpi-item-value">
                 <p><strong>How to use:</strong></p>
                 <ul>
-                    <li>Enter your WLED device IP address or hostname</li>
-                    <li>Select a preset ID (1-250) that exists in your WLED device</li>
+                    <li>Enter your device IP address or hostname</li>
+                    <li>Select a preset ID (1-250) that exists in your device</li>
                     <li>Optionally provide a custom name for the button display</li>
                     <li>Press the button to activate the selected preset</li>
                 </ul>
@@ -94,64 +88,17 @@
     </sdpi-item>
 
     <script>
-        window.addEventListener('load', () => {
-            const testButton = document.getElementById('testConnection');
+        // Auto-format URL - sdpi-components will handle saving automatically
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlField = document.querySelector('sdpi-textfield[setting="wledUrl"]');
             
-            if (testButton) {
-                testButton.addEventListener('click', async () => {
-                    const statusDiv = document.getElementById('connectionStatus');
-                    const urlField = document.querySelector('sdpi-textfield[setting="wledUrl"]');
-                    const presetField = document.querySelector('sdpi-textfield[setting="presetId"]');
-                    
-                    const url = urlField?.value?.trim();
-                    const presetId = parseInt(presetField?.value) || 1;
-                    
-                    if (!url) {
-                        if (statusDiv) {
-                            statusDiv.textContent = 'Please enter a WLED URL';
-                            statusDiv.style.color = '#ff6b6b';
-                        }
-                        return;
-                    }
-
-                    testButton.textContent = 'Testing...';
-                    if (statusDiv) {
-                        statusDiv.textContent = 'Connecting...';
-                        statusDiv.style.color = '#ffa500';
-                    }
-
-                    try {
-                        const normalizedUrl = url.startsWith('http') ? url : `http://${url}`;
-                        const response = await fetch(`${normalizedUrl}/json/state`, {
-                            method: 'GET',
-                            signal: AbortSignal.timeout(5000)
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            if (statusDiv) {
-                                const currentPreset = data.ps || -1;
-                                const powerStatus = data.on ? 'ON' : 'OFF';
-                                statusDiv.textContent = `✓ Connected! Power: ${powerStatus}, Current Preset: ${currentPreset === -1 ? 'None' : currentPreset}`;
-                                statusDiv.style.color = '#4ecdc4';
-                            }
-                        } else {
-                            if (statusDiv) {
-                                statusDiv.textContent = `✗ HTTP ${response.status}: ${response.statusText}`;
-                                statusDiv.style.color = '#ff6b6b';
-                            }
-                        }
-                    } catch (error) {
-                        if (statusDiv) {
-                            if (error.name === 'AbortError') {
-                                statusDiv.textContent = '✗ Connection timeout';
-                            } else {
-                                statusDiv.textContent = `✗ Connection failed: ${error.message}`;
-                            }
-                            statusDiv.style.color = '#ff6b6b';
-                        }
-                    } finally {
-                        testButton.textContent = 'Test Connection';
+            if (urlField) {
+                urlField.addEventListener('change', function() {
+                    let url = this.value.trim();
+                    if (url && !url.match(/^https?:\/\//)) {
+                        url = 'http://' + url;
+                        this.value = url;
+                        // sdpi-components will automatically save this change
                     }
                 });
             }

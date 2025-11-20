@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+  <!-- Preset icon with star/bookmark shape -->
+  <path d="M14 2 L18 10 L26 10 L20 16 L22 24 L14 20 L6 24 L8 16 L2 10 L10 10 Z" 
+        fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

@@ -1,29 +1,14 @@
 {
-	"Name": "wled-controller",
+	"Name": "WLED Controller",
 	"Version": "0.1.0.0",
 	"Author": "Right Sized Tech",
 	"Actions": [
+
 		{
-			"Name": "Counter",
-			"UUID": "com.right-sized-tech.wled-controller.increment",
-			"Icon": "imgs/actions/counter/icon",
-			"Tooltip": "Displays a count, which increments by one on press.",
-			"PropertyInspectorPath": "ui/increment-counter.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/counter/key",
-					"TitleAlignment": "middle"
-				}
-			]
-		},
-		{
-			"Name": "WLED Power",
+			"Name": "Power Toggle",
 			"UUID": "com.right-sized-tech.wled-controller.power-toggle",
-			"Icon": "imgs/actions/wled-power/icon",
-			"Tooltip": "Toggle WLED device power on/off with status feedback",
+			"Icon": "imgs/actions/wled-power/icon.svg",
+			"Tooltip": "Turn your lights on or off",
 			"PropertyInspectorPath": "ui/wled-power-toggle.html",
 			"Controllers": [
 				"Keypad"
@@ -44,10 +29,10 @@
 			]
 		},
 		{
-			"Name": "WLED Segment",
+			"Name": "Segment Control",
 			"UUID": "com.right-sized-tech.wled-controller.segment-control",
-			"Icon": "imgs/actions/wled-segment/icon",
-			"Tooltip": "Control WLED segments: toggle, brightness, color, effects",
+			"Icon": "imgs/actions/wled-segment/icon.svg",
+			"Tooltip": "Control individual light segments",
 			"PropertyInspectorPath": "ui/wled-segment-control.html",
 			"Controllers": [
 				"Keypad"
@@ -72,10 +57,10 @@
 			]
 		},
 		{
-			"Name": "WLED Preset",
+			"Name": "Load Preset",
 			"UUID": "com.right-sized-tech.wled-controller.preset-control",
-			"Icon": "imgs/actions/wled-preset/icon",
-			"Tooltip": "Activate WLED presets with visual feedback",
+			"Icon": "imgs/actions/wled-preset/icon.svg",
+			"Tooltip": "Load saved lighting scenes and effects",
 			"PropertyInspectorPath": "ui/wled-preset-control.html",
 			"Controllers": [
 				"Keypad"
@@ -96,10 +81,10 @@
 			]
 		},
 		{
-			"Name": "WLED Brightness Dial",
+			"Name": "Brightness Dial",
 			"UUID": "com.right-sized-tech.wled-controller.brightness-dial",
-			"Icon": "imgs/actions/wled-brightness-dial/icon",
-			"Tooltip": "Control WLED brightness with dial rotation and power with dial press",
+			"Icon": "imgs/actions/wled-brightness-dial/icon.svg",
+			"Tooltip": "Adjust brightness with dial, toggle power with press",
 			"PropertyInspectorPath": "ui/wled-brightness-dial.html",
 			"Controllers": [
 				"Keypad",
@@ -113,10 +98,10 @@
 			]
 		}
 	],
-	"Category": "wled-controller",
-	"CategoryIcon": "imgs/plugin/category-icon",
+	"Category": "WLED Controller",
+	"CategoryIcon": "imgs/plugin/category-icon.svg",
 	"CodePath": "bin/plugin.js",
-	"Description": "Control WLED via JSON API",
+	"Description": "Professional WLED device control with power, brightness, segments, and presets",
 	"Icon": "imgs/plugin/marketplace",
 	"SDKVersion": 2,
 	"Software": {

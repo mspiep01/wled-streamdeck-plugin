@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+  <!-- Segment control icon with multiple segments -->
+  <rect x="2" y="10" width="6" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="11" y="10" width="6" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="20" y="10" width="6" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <!-- Connection lines -->
+  <line x1="8" y1="14" x2="11" y2="14" stroke="#FFFFFF" stroke-width="1"/>
+  <line x1="17" y1="14" x2="20" y2="14" stroke="#FFFFFF" stroke-width="1"/>
+</svg>

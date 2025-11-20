@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head lang="en">
-    <title>WLED Brightness Dial Settings</title>
+    <title>Brightness Dial Settings</title>
     <meta charset="utf-8" />
     <script src="sdpi-components.js"></script>
 </head>
 <body>
-    <!-- WLED Device URL Configuration -->
-    <sdpi-item label="WLED Device URL">
+    <!-- Device Configuration -->
+    <sdpi-item label="Device URL">
         <sdpi-textfield 
             setting="wledUrl" 
             placeholder="http://192.168.1.100" 
@@ -51,12 +51,12 @@
     <!-- Help Section -->
     <sdpi-item>
         <details>
-            <summary>Setup Instructions</summary>
+            <summary>Setup Help</summary>
             <div class="sdpi-item-value">
                 <p><strong>How to use:</strong></p>
                 <ul>
-                    <li><strong>Rotate dial:</strong> Adjust overall WLED brightness</li>
-                    <li><strong>Press dial:</strong> Toggle WLED power on/off</li>
+                    <li><strong>Rotate dial:</strong> Adjust overall brightness</li>
+                    <li><strong>Press dial:</strong> Toggle power on/off</li>
                     <li>The dial shows current brightness percentage and power state</li>
                 </ul>
                 
@@ -75,7 +75,7 @@
                     <li>When on, the dial shows current brightness percentage</li>
                 </ul>
                 
-                <p><strong>About WLED Control:</strong></p>
+                <p><strong>About Device Control:</strong></p>
                 <ul>
                     <li>Controls the main brightness setting that affects all segments</li>
                     <li>Changes apply to the entire WLED device, not individual segments</li>
