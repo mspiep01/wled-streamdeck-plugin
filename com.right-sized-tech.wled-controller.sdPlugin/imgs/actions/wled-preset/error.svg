@@ -1,0 +1,45 @@
+<svg width="144" height="144" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect x="12" y="12" width="120" height="120" rx="16" fill="#2a2a2a" stroke="#ff8800" stroke-width="2"/>
+  
+  <!-- Folder/preset icon -->
+  <g fill="#666" stroke="#ff8800" stroke-width="1" opacity="0.7">
+    <!-- Folder tab -->
+    <path d="M 32 36 L 52 36 L 58 42 L 112 42 L 112 108 L 32 108 Z" fill="#555"/>
+    <!-- Folder body -->
+    <rect x="32" y="42" width="80" height="66" rx="4" fill="#666"/>
+  </g>
+  
+  <!-- Preset slots (corrupted) -->
+  <g fill="#444" stroke="#ff8800" stroke-width="1" opacity="0.7">
+    <rect x="40" y="52" width="16" height="4" rx="1"/>
+    <text x="48" y="55" font-family="Arial" font-size="4" fill="#ff8800" text-anchor="middle">?</text>
+    
+    <rect x="40" y="62" width="16" height="4" rx="1"/>
+    <rect x="40" y="72" width="16" height="4" rx="1"/>
+    <rect x="40" y="82" width="16" height="4" rx="1"/>
+    <rect x="40" y="92" width="16" height="4" rx="1"/>
+    
+    <rect x="64" y="52" width="16" height="4" rx="1"/>
+    <rect x="64" y="62" width="16" height="4" rx="1"/>
+    <rect x="64" y="72" width="16" height="4" rx="1"/>
+    <rect x="64" y="82" width="16" height="4" rx="1"/>
+    <rect x="64" y="92" width="16" height="4" rx="1"/>
+    
+    <rect x="88" y="52" width="16" height="4" rx="1"/>
+    <rect x="88" y="62" width="16" height="4" rx="1"/>
+    <rect x="88" y="72" width="16" height="4" rx="1"/>
+    <rect x="88" y="82" width="16" height="4" rx="1"/>
+    <rect x="88" y="92" width="16" height="4" rx="1"/>
+  </g>
+  
+  <!-- Large X over the preset area -->
+  <g stroke="#ff8800" stroke-width="3" opacity="0.8">
+    <line x1="35" y1="48" x2="109" y2="102"/>
+    <line x1="109" y1="48" x2="35" y2="102"/>
+  </g>
+  
+  <!-- Error indicator -->
+  <polygon points="72,112 79,124 65,124" fill="#ff8800"/>
+  <text x="72" y="121" font-family="Arial" font-size="6" font-weight="bold" text-anchor="middle" fill="#2a2a2a">!</text>
+</svg>

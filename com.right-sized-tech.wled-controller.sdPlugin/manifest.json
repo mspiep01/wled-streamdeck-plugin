@@ -7,7 +7,7 @@
 		{
 			"Name": "Power Toggle",
 			"UUID": "com.right-sized-tech.wled-controller.power-toggle",
-			"Icon": "imgs/actions/wled-power/icon.svg",
+			"Icon": "imgs/actions/wled-power/icon.png",
 			"Tooltip": "Turn your lights on or off",
 			"PropertyInspectorPath": "ui/wled-power-toggle.html",
 			"Controllers": [
@@ -31,7 +31,7 @@
 		{
 			"Name": "Segment Control",
 			"UUID": "com.right-sized-tech.wled-controller.segment-control",
-			"Icon": "imgs/actions/wled-segment/icon.svg",
+			"Icon": "imgs/actions/wled-segment/icon.png",
 			"Tooltip": "Control individual light segments",
 			"PropertyInspectorPath": "ui/wled-segment-control.html",
 			"Controllers": [
@@ -59,7 +59,7 @@
 		{
 			"Name": "Load Preset",
 			"UUID": "com.right-sized-tech.wled-controller.preset-control",
-			"Icon": "imgs/actions/wled-preset/icon.svg",
+			"Icon": "imgs/actions/wled-preset/icon.png",
 			"Tooltip": "Load saved lighting scenes and effects",
 			"PropertyInspectorPath": "ui/wled-preset-control.html",
 			"Controllers": [
@@ -83,7 +83,7 @@
 		{
 			"Name": "Brightness Dial",
 			"UUID": "com.right-sized-tech.wled-controller.brightness-dial",
-			"Icon": "imgs/actions/wled-brightness-dial/icon.svg",
+			"Icon": "imgs/actions/wled-brightness-dial/icon.png",
 			"Tooltip": "Adjust brightness with dial, toggle power with press",
 			"PropertyInspectorPath": "ui/wled-brightness-dial.html",
 			"Controllers": [

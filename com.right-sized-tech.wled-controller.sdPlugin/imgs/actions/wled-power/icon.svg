@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
-  <!-- Power button icon -->
-  <circle cx="14" cy="14" r="10" fill="none" stroke="#FFFFFF" stroke-width="2"/>
-  <line x1="14" y1="6" x2="14" y2="14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+<svg width="144" height="144" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="72" cy="72" r="60" fill="#333" stroke="#666" stroke-width="2"/>
+  
+  <!-- Power symbol (standby) -->
+  <g stroke="#888" stroke-width="4" fill="none">
+    <!-- Power line (vertical) -->
+    <line x1="72" y1="42" x2="72" y2="72" stroke-linecap="round"/>
+    <!-- Power arc (top part of circle) -->
+    <path d="M 52 52 A 20 20 0 0 1 92 52" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Neutral indicator -->
+  <circle cx="72" cy="72" r="8" fill="#888"/>
 </svg>

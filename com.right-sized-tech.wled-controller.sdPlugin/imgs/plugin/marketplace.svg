@@ -1,0 +1,124 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="pluginGradient" cx="50%" cy="30%">
+      <stop offset="0%" stop-color="#44ff88" stop-opacity="1"/>
+      <stop offset="50%" stop-color="#4488ff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8844ff" stop-opacity="1"/>
+    </radialGradient>
+    
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="256" height="256" rx="32" fill="#1a1a1a"/>
+  
+  <!-- LED Strip Background -->
+  <rect x="32" y="32" width="192" height="192" rx="24" fill="#2a2a2a" stroke="#444" stroke-width="3"/>
+  
+  <!-- Main LED Grid (8x8) -->
+  <g filter="url(#glow)">
+    <!-- Row 1 -->
+    <circle cx="64" cy="64" r="8" fill="#ff4444"/>
+    <circle cx="96" cy="64" r="8" fill="#ff8844"/>
+    <circle cx="128" cy="64" r="8" fill="#ffff44"/>
+    <circle cx="160" cy="64" r="8" fill="#88ff44"/>
+    <circle cx="192" cy="64" r="8" fill="#44ff88"/>
+    
+    <!-- Row 2 -->
+    <circle cx="64" cy="96" r="8" fill="#44ffff"/>
+    <circle cx="96" cy="96" r="8" fill="#4488ff"/>
+    <circle cx="128" cy="96" r="8" fill="#8844ff"/>
+    <circle cx="160" cy="96" r="8" fill="#ff44ff"/>
+    <circle cx="192" cy="96" r="8" fill="#ff4488"/>
+    
+    <!-- Row 3 -->
+    <circle cx="64" cy="128" r="8" fill="#88ff88"/>
+    <circle cx="96" cy="128" r="8" fill="#ffff88"/>
+    <circle cx="128" cy="128" r="8" fill="#ff8888"/>
+    <circle cx="160" cy="128" r="8" fill="#8888ff"/>
+    <circle cx="192" cy="128" r="8" fill="#ff88ff"/>
+    
+    <!-- Row 4 -->
+    <circle cx="64" cy="160" r="8" fill="#44ff44"/>
+    <circle cx="96" cy="160" r="8" fill="#ffaa44"/>
+    <circle cx="128" cy="160" r="8" fill="#aa44ff"/>
+    <circle cx="160" cy="160" r="8" fill="#44aaff"/>
+    <circle cx="192" cy="160" r="8" fill="#ffaa88"/>
+    
+    <!-- Row 5 -->
+    <circle cx="64" cy="192" r="8" fill="#aaffaa"/>
+    <circle cx="96" cy="192" r="8" fill="#ffaaaa"/>
+    <circle cx="128" cy="192" r="8" fill="#aaaaff"/>
+    <circle cx="160" cy="192" r="8" fill="#ffaaff"/>
+    <circle cx="192" cy="192" r="8" fill="#aaffff"/>
+  </g>
+  
+  <!-- Connection traces -->
+  <g stroke="#666" stroke-width="1" opacity="0.3">
+    <!-- Horizontal connections -->
+    <line x1="72" y1="64" x2="88" y2="64"/>
+    <line x1="104" y1="64" x2="120" y2="64"/>
+    <line x1="136" y1="64" x2="152" y2="64"/>
+    <line x1="168" y1="64" x2="184" y2="64"/>
+    
+    <line x1="72" y1="96" x2="88" y2="96"/>
+    <line x1="104" y1="96" x2="120" y2="96"/>
+    <line x1="136" y1="96" x2="152" y2="96"/>
+    <line x1="168" y1="96" x2="184" y2="96"/>
+    
+    <line x1="72" y1="128" x2="88" y2="128"/>
+    <line x1="104" y1="128" x2="120" y2="128"/>
+    <line x1="136" y1="128" x2="152" y2="128"/>
+    <line x1="168" y1="128" x2="184" y2="128"/>
+    
+    <line x1="72" y1="160" x2="88" y2="160"/>
+    <line x1="104" y1="160" x2="120" y2="160"/>
+    <line x1="136" y1="160" x2="152" y2="160"/>
+    <line x1="168" y1="160" x2="184" y2="160"/>
+    
+    <line x1="72" y1="192" x2="88" y2="192"/>
+    <line x1="104" y1="192" x2="120" y2="192"/>
+    <line x1="136" y1="192" x2="152" y2="192"/>
+    <line x1="168" y1="192" x2="184" y2="192"/>
+    
+    <!-- Vertical connections -->
+    <line x1="64" y1="72" x2="64" y2="88"/>
+    <line x1="64" y1="104" x2="64" y2="120"/>
+    <line x1="64" y1="136" x2="64" y2="152"/>
+    <line x1="64" y1="168" x2="64" y2="184"/>
+    
+    <line x1="96" y1="72" x2="96" y2="88"/>
+    <line x1="96" y1="104" x2="96" y2="120"/>
+    <line x1="96" y1="136" x2="96" y2="152"/>
+    <line x1="96" y1="168" x2="96" y2="184"/>
+    
+    <line x1="128" y1="72" x2="128" y2="88"/>
+    <line x1="128" y1="104" x2="128" y2="120"/>
+    <line x1="128" y1="136" x2="128" y2="152"/>
+    <line x1="128" y1="168" x2="128" y2="184"/>
+    
+    <line x1="160" y1="72" x2="160" y2="88"/>
+    <line x1="160" y1="104" x2="160" y2="120"/>
+    <line x1="160" y1="136" x2="160" y2="152"/>
+    <line x1="160" y1="168" x2="160" y2="184"/>
+    
+    <line x1="192" y1="72" x2="192" y2="88"/>
+    <line x1="192" y1="104" x2="192" y2="120"/>
+    <line x1="192" y1="136" x2="192" y2="152"/>
+    <line x1="192" y1="168" x2="192" y2="184"/>
+  </g>
+  
+  <!-- WLED Logo overlay -->
+  <g opacity="0.8">
+    <text x="128" y="40" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="url(#pluginGradient)">WLED</text>
+  </g>
+  
+  <!-- Outer glow -->
+  <rect x="32" y="32" width="192" height="192" rx="24" fill="none" stroke="url(#pluginGradient)" stroke-width="2" opacity="0.5"/>
+</svg>

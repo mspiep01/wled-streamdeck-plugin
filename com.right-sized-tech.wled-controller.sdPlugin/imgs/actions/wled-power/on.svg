@@ -1,0 +1,37 @@
+<svg width="144" height="144" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle with glow -->
+  <defs>
+    <radialGradient id="onGradient" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#44ff44" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#44ff44" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  
+  <circle cx="72" cy="72" r="60" fill="url(#onGradient)" stroke="#44ff44" stroke-width="2"/>
+  
+  <!-- Power symbol (standby) -->
+  <g stroke="#44ff44" stroke-width="4" fill="none">
+    <!-- Power line (vertical) -->
+    <line x1="72" y1="42" x2="72" y2="72" stroke-linecap="round"/>
+    <!-- Power arc (top part of circle) -->
+    <path d="M 52 52 A 20 20 0 0 1 92 52" stroke-linecap="round"/>
+  </g>
+  
+  <!-- ON indicator (filled) -->
+  <circle cx="72" cy="72" r="8" fill="#44ff44"/>
+  
+  <!-- Bright glow effect -->
+  <circle cx="72" cy="72" r="60" fill="none" stroke="#44ff44" stroke-width="2" opacity="0.5"/>
+  
+  <!-- Light rays -->
+  <g stroke="#44ff44" stroke-width="2" opacity="0.6">
+    <line x1="72" y1="20" x2="72" y2="30"/>
+    <line x1="72" y1="114" x2="72" y2="124"/>
+    <line x1="20" y1="72" x2="30" y2="72"/>
+    <line x1="114" y1="72" x2="124" y2="72"/>
+    <line x1="35.8" y1="35.8" x2="42.6" y2="42.6"/>
+    <line x1="101.4" y1="101.4" x2="108.2" y2="108.2"/>
+    <line x1="108.2" y1="35.8" x2="101.4" y2="42.6"/>
+    <line x1="42.6" y1="101.4" x2="35.8" y2="108.2"/>
+  </g>
+</svg>
