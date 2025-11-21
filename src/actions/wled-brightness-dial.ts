@@ -282,20 +282,22 @@ export class WledBrightnessDial extends SingletonAction<WledBrightnessDialSettin
 			// Calculate brightness percentage for display
 			const brightnessPercent = Math.round((state.bri / 255) * 100);
 
-			// Create feedback object for dial display
-			const feedback = {
-				title: state.on ? `${brightnessPercent}%` : "OFF",
-				value: state.on ? brightnessPercent : 0,
-				indicator: {
-					value: state.on ? brightnessPercent : 0,
-					enabled: state.on
-				}
-			};
+			// First set the built-in gradient layout
+			if (action.isDial && action.isDial()) {
+				await action.setFeedbackLayout("$B2");
 
-			// Set dial feedback
-			await action.setFeedback(feedback);
+				// Then update the feedback values using the standard layout keys
+				const feedback = {
+					title: "WLED Brightness",
+					icon: "imgs/actions/wled-brightness-dial/icon.png",
+					value: `${brightnessPercent}%`,
+					indicator: brightnessPercent
+				};
 
-			streamDeck.logger.debug(`WLED Brightness Dial: Updated feedback - Power: ${state.on ? 'ON' : 'OFF'}, Brightness: ${state.bri} (${brightnessPercent}%)`);
+				await action.setFeedback(feedback);
+			}
+
+			streamDeck.logger.debug(`WLED Brightness Dial: Updated touch display - Power: ${state.on ? 'ON' : 'OFF'}, Brightness: ${state.bri} (${brightnessPercent}%)`);
 
 		} catch (error) {
 			streamDeck.logger.debug(`WLED Brightness Dial: Failed to update state: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -307,16 +309,18 @@ export class WledBrightnessDial extends SingletonAction<WledBrightnessDialSettin
 	 * Show error state on dial
 	 */
 	private async showError(action: any, title: string): Promise<void> {
-		const feedback = {
-			title: title,
-			value: 0,
-			indicator: {
-				value: 0,
-				enabled: false
-			}
-		};
-		
-		await action.setFeedback(feedback);
+		if (action.isDial && action.isDial()) {
+			await action.setFeedbackLayout("$B2");
+
+			const feedback = {
+				title: "WLED Brightness",
+				icon: "imgs/actions/wled-brightness-dial/icon.png",
+				value: title,
+				indicator: 0
+			};
+			
+			await action.setFeedback(feedback);
+		}
 		streamDeck.logger.warn(`WLED Brightness Dial: Error - ${title}`);
 	}
 
@@ -327,12 +331,10 @@ export class WledBrightnessDial extends SingletonAction<WledBrightnessDialSettin
 		const brightnessPercent = Math.round((brightness / 255) * 100);
 
 		const feedback = {
-			title: isPowerOn ? `${brightnessPercent}%` : "OFF",
-			value: isPowerOn ? brightnessPercent : 0,
-			indicator: {
-				value: isPowerOn ? brightnessPercent : 0,
-				enabled: isPowerOn
-			}
+			title: "WLED Brightness",
+			icon: "imgs/actions/wled-brightness-dial/icon.png",
+			value: `${brightnessPercent}%`,
+			indicator: brightnessPercent
 		};
 
 		await action.setFeedback(feedback);
